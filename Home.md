@@ -25,6 +25,28 @@ double speed = obd.getVehicleSpeed();
 
 // Get engine oil temperature (°C)
 double oilTemperature = obd.getEngineOilTemperature();
+
+// Register asynchronous requests
+Map<String, AsyncCommand<int>> commands = new HashMap<String, AsyncCommand<int>>();
+commands.put("Ethanol fuel", new AsyncCommand(Mode01.ETHANOL_FUEL));
+
+// Declare outside class or different file
+class MyCallback<T> implements AsyncCallback {
+    public T run(Object... params) {
+        // Your implementation
+    }
+}
+
+commands.put("ECU name", new AsyncCommand(Mode09.ECU_NAME, new MyCallback(int), new Object[]{}));
+
+AsyncObd async = new AsyncObd(obd, commands, false);
+Thread thread = new Thread(async);
+thread.start();
+
+String response = commads.get("ECU name").getResponse(); // Get OBD response
+boolean isCallbackNull = commads.get("ECU name").isCallbackNull(); // Check if async command has callback
+Object callbackResult = commads.get("ECU name").getCallbackResult(); // Get callback output
+async.stopExecuting() // To terminate thread
 ```
 
 ### Installation
